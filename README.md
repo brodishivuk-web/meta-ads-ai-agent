@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AdGenius AI — סוכן AI אוטונומי לניהול קמפיינים ב-Meta Ads
 
-## Getting Started
+מערכת מבוססת AI שמייצרת מודעות (קופי + ויזואל), מקימה ומנהלת קמפיינים ב-Facebook/Instagram (Meta Ads), ואוספת לידים למאגר מרכזי — עם אוטומציות לסנכרון ל-Google Sheets/CRM והתראות אימייל.
 
-First, run the development server:
+## סטאק טכנולוגי
+
+- **Next.js 16** (App Router, TypeScript, Turbopack)
+- **Tailwind CSS v4** — עיצוב "Baruch Style" כהה-פרימיום (RTL, זהב, Assistant/Heebo)
+- **Framer Motion** — מיקרו-אנימציות
+- **Recharts** — ויזואליזציה של נתונים
+
+## מצב הפרויקט: Demo
+
+הפרויקט רץ כרגע במצב **Demo** לפי בחירה מפורשת:
+
+- **נתונים**: מאוחסנים בזיכרון התהליך (לא ב-DB). מתאפסים בכל deploy/cold start — התאמה זמנית לצורך הדגמה.
+- **Meta Marketing API / OpenAI (GPT-4o + DALL·E)**: כל האינטגרציות בנויות ומוכנות ([src/lib/integrations](src/lib/integrations)), אך פועלות במצב מדומה (סימולציה) כל עוד לא הוזנו מפתחות אמיתיים.
+
+### כדי לעבור למצב חי
+
+1. גשו לדף **הגדרות** באפליקציה.
+2. הזינו:
+   - **Meta Marketing API Token** — טוקן גישה לחשבון פרסום (System User Token מומלץ לפרודקשן).
+   - **OpenAI API Key** — לצורך יצירת קופי (GPT-4o) ותמונות (DALL·E 3).
+   - **Google Sheets Web App URL** — פרסום Apps Script כ-Web App שמקבל POST עם פרטי הליד.
+   - **CRM Webhook URL** — endpoint חיצוני כלשהו שמקבל POST עם אובייקט הליד.
+3. עבור התראות אימייל בפועל, הגדירו משתנה סביבה `RESEND_API_KEY` (חשבון חינמי ב-[resend.com](https://resend.com)).
+
+> הערה: לפרודקשן אמיתי מומלץ להחליף את שכבת האחסון בזיכרון ב-DB אמיתי (Postgres/Neon/Supabase), ולוודא ש-Meta App עבר App Review לפי ה-scopes הנדרשים (`ads_management`, `leads_retrieval`).
+
+## פיתוח מקומי
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+האפליקציה עולה בכתובת http://localhost:3000 ומפנה אוטומטית ל-`/dashboard`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## דפים
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| דף | תיאור |
+|---|---|
+| `/dashboard` | סטטיסטיקות המרות, גרף ביצועים ל-14 יום, התפלגות סטטוס לידים |
+| `/campaigns` | רשימת קמפיינים |
+| `/campaigns/new` | אשף יצירת קמפיין: יעד, תקציב, קהל, מוצר → יצירת קריאייטיב אוטומטית ב-AI |
+| `/campaigns/[id]` | פרטי קמפיין, מודעות, הפעלה/השהיה, סנכרון ואופטימיזציית תקציב |
+| `/leads` | טבלת לידים עם סינון לפי סטטוס, עדכון סטטוס, ייצוא CSV, סימולציית webhook |
+| `/settings` | חיבור מפתחות API ואוטומציות |
 
-## Learn More
+## מבנה Entities
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`User`, `Campaign`, `Ad`, `Lead` — מוגדרים ב-[src/lib/types.ts](src/lib/types.ts).
