@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStore } from "@/lib/store";
+import { resolveOpenAiKey } from "@/lib/integrations/ai";
 
 export async function GET() {
   const { user } = getStore();
@@ -11,7 +12,7 @@ export async function GET() {
     },
     connected: {
       meta: Boolean(user.metaApiToken),
-      openAi: Boolean(user.openAiApiKey),
+      openAi: Boolean(resolveOpenAiKey(user.openAiApiKey)),
       sheets: Boolean(user.googleSheetsUrl),
       crm: Boolean(user.crmWebhookUrl),
     },

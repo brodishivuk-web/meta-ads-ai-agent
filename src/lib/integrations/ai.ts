@@ -15,6 +15,14 @@ export interface GeneratedCreative {
   mode: "live" | "simulated";
 }
 
+/**
+ * A user-supplied key (Settings page, in-memory) takes priority; falls back to
+ * OPENAI_API_KEY on the server so the key survives serverless cold starts/redeploys.
+ */
+export function resolveOpenAiKey(userKey: string | null): string | null {
+  return userKey || process.env.OPENAI_API_KEY || null;
+}
+
 const OBJECTIVE_HOOK: Record<CampaignObjective, string> = {
   LEAD_GENERATION: "השאירו פרטים עכשיו וקבלו",
   TRAFFIC: "גלו עוד על",

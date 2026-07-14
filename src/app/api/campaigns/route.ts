@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStore, uid } from "@/lib/store";
 import { createMetaCampaign } from "@/lib/integrations/meta";
-import { generateAdCopy, generateAdImage } from "@/lib/integrations/ai";
+import { generateAdCopy, generateAdImage, resolveOpenAiKey } from "@/lib/integrations/ai";
 import type { Campaign, CampaignObjective } from "@/lib/types";
 
 export async function GET() {
@@ -45,8 +45,9 @@ export async function POST(request: Request) {
   };
   store.campaigns.unshift(campaign);
 
-  const copy = await generateAdCopy(store.user.openAiApiKey, { objective, productDescription, audience });
-  const image = await generateAdImage(store.user.openAiApiKey, copy.imagePrompt);
+  const openAiKey = resolveOpenAiKey(store.user.openAiApiKey);
+  const copy = await generateAdCopy(openAiKey, { objective, productDescription, audience });
+  const image = await generateAdImage(openAiKey, copy.imagePrompt);
 
   const ad = {
     id: uid("ad"),

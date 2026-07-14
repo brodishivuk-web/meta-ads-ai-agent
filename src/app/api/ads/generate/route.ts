@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStore, uid } from "@/lib/store";
-import { generateAdCopy, generateAdImage } from "@/lib/integrations/ai";
+import { generateAdCopy, generateAdImage, resolveOpenAiKey } from "@/lib/integrations/ai";
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -9,12 +9,13 @@ export async function POST(request: Request) {
   const campaign = store.campaigns.find((c) => c.id === campaignId);
   if (!campaign) return NextResponse.json({ error: "קמפיין לא נמצא" }, { status: 404 });
 
-  const copy = await generateAdCopy(store.user.openAiApiKey, {
+  const openAiKey = resolveOpenAiKey(store.user.openAiApiKey);
+  const copy = await generateAdCopy(openAiKey, {
     objective: campaign.objective,
     productDescription: campaign.productDescription,
     audience: campaign.audience,
   });
-  const image = await generateAdImage(store.user.openAiApiKey, copy.imagePrompt);
+  const image = await generateAdImage(openAiKey, copy.imagePrompt);
 
   const ad = {
     id: uid("ad"),
